@@ -4,57 +4,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="../assets/css/style.css">
 
-<script src="../assets/js/supabase-config.js"></script>
-<script src="../assets/js/main.js"></script>
-<script src="../assets/js/auth.js"></script>
   <title>Sign In | JR MAX Business Hub</title>
-  <meta name="description" content="Sign in to your JR MAX Business Hub customer account.">
+
+  <meta name="description"
+        content="Sign in to your JR MAX Business Hub customer account.">
   <meta name="robots" content="noindex, follow">
+
   <link rel="stylesheet" href="../assets/css/style.css">
 </head>
+
 <body>
+
   <header class="topbar">
     <div class="container nav">
+
       <a class="brand" href="../index.html">
-        <img src="../assets/images/jr%20max.png" alt="JR MAX logo">
-        <span>JR MAX<small>BUSINESS HUB</small></span>
+        <img src="../assets/images/jr%20max.png"
+             alt="JR MAX logo">
+
+        <span>
+          JR MAX
+          <small>BUSINESS HUB</small>
+        </span>
       </a>
-      <a href="../index.html" class="btn btn-outline">← Home</a>
+
+      <a href="../index.html" class="btn btn-outline">
+        ← Home
+      </a>
+
     </div>
   </header>
 
   <main class="container">
+
     <form class="form-card" id="loginForm">
+
       <span class="eyebrow">Welcome back</span>
+
       <h1>Sign in</h1>
+
       <p>Access your JR MAX account.</p>
 
       <div class="form-group">
         <label for="email">Email address</label>
-        <input class="form-control" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+
+        <input
+          class="form-control"
+          id="email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="you@example.com">
       </div>
 
       <div class="form-group">
         <label for="password">Password</label>
-        <input class="form-control" id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your password">
+
+        <input
+          class="form-control"
+          id="password"
+          name="password"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Your password">
       </div>
 
-      <button class="btn btn-primary full-width" type="submit">Sign in securely →</button>
-      <p class="form-message" role="status" aria-live="polite"></p>
+      <button
+        class="btn btn-primary full-width"
+        type="submit">
+        Sign in securely →
+      </button>
+
+      <p class="form-message"
+         role="status"
+         aria-live="polite"></p>
 
       <p style="margin-top:20px;text-align:center">
-        New here? <a class="gradient-text" href="register.html">Create an account</a>
+        New here?
+        <a class="gradient-text" href="register.html">
+          Create an account
+        </a>
       </p>
+
     </form>
+
   </main>
 
+  <!-- Load scripts only once, in this order -->
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script src="../assets/js/supabase-config.js"></script>
+
+  <script src="../assets/js/main.js"></script>
+
   <script src="../assets/js/auth.js"></script>
-  <script>
-    document.getElementById("loginForm").addEventListener("submit", loginCustomer);
-  </script>
+
 </body>
 </html>
