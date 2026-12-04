@@ -2,21 +2,34 @@
 (() => {
   "use strict";
 
+  // JR MAX Business Hub GitHub Pages base path
+  const BASE_PATH = "/hub/";
+
+  function siteUrl(path = "") {
+    return new URL(path.replace(/^\/+/, ""), location.origin + BASE_PATH).href;
+  }
+
   function getSafeNext(defaultPath) {
     const requested = new URLSearchParams(location.search).get("next");
 
-    if (!requested) return defaultPath;
+    if (!requested) return siteUrl(defaultPath);
 
     try {
       const destination = new URL(requested, location.href);
+      const base = new URL(BASE_PATH, location.origin);
 
-      if (destination.origin !== location.origin) {
-        return defaultPath;
+      // Only allow destinations inside /hub/
+      if (
+        destination.origin !== location.origin ||
+        !destination.pathname.startsWith(base.pathname) ||
+        destination.pathname.startsWith("//")
+      ) {
+        return siteUrl(defaultPath);
       }
 
       return destination.href;
     } catch {
-      return defaultPath;
+      return siteUrl(defaultPath);
     }
   }
 
@@ -27,6 +40,7 @@
       output = document.createElement("p");
       output.className = "form-message";
       output.setAttribute("role", "status");
+      output.setAttribute("aria-live", "polite");
       form.appendChild(output);
     }
 
@@ -47,30 +61,28 @@
       button.textContent = label;
     } else {
       button.disabled = false;
-      button.textContent =
-        button.dataset.originalText || "Submit";
+      button.textContent = button.dataset.originalText || "Submit";
     }
   }
 
   async function getDatabase() {
     if (window.jrMaxReady) {
-      return await window.jrMaxReady;
+      const db = await window.jrMaxReady;
+      if (db?.auth) return db;
     }
 
-    if (window.jrMaxDB) {
-      return window.jrMaxDB;
-    }
+    if (window.jrMaxDB?.auth) return window.jrMaxDB;
 
     throw new Error(
-      "Supabase is not connected. Please check supabase-config.js."
+      "Supabase is not connected. Check supabase-config.js and script loading order."
     );
   }
 
+  // CUSTOMER REGISTRATION
   window.registerCustomer = async function (event) {
     event.preventDefault();
 
     const form = event.currentTarget;
-
     const name = form.querySelector('[name="full_name"]')?.value.trim();
     const email = form.querySelector('[name="email"]')?.value.trim();
     const password = form.querySelector('[name="password"]')?.value;
@@ -95,23 +107,23 @@
         password,
         options: {
           data: { full_name: name },
-          emailRedirectTo:
-            `${location.origin}/account/login.html`
+          emailRedirectTo: siteUrl("account/login.html")
         }
       });
 
       if (error) throw error;
 
       if (data.session) {
-        showMessage(form, "Account created successfully.", "success");
-        location.href = getSafeNext("my-account.html");
+        showMessage(form, "Account created successfully!", "success");
+        location.assign(getSafeNext("account/my-account.html"));
       } else {
         showMessage(
           form,
-          "Account created! Please check your email to verify your account.",
+          "Account created! Please confirm your email before signing in.",
           "success"
         );
       }
+
     } catch (error) {
       console.error("Registration error:", error);
       showMessage(form, error.message || "Registration failed.");
@@ -120,11 +132,11 @@
     }
   };
 
+  // CUSTOMER LOGIN
   window.loginCustomer = async function (event) {
     event.preventDefault();
 
     const form = event.currentTarget;
-
     const email = form.querySelector('[name="email"]')?.value.trim();
     const password = form.querySelector('[name="password"]')?.value;
 
@@ -151,15 +163,71 @@
 
       showMessage(form, "Login successful! Redirecting...", "success");
 
-      location.href = getSafeNext("my-account.html");
+      location.assign(getSafeNext("account/my-account.html"));
 
     } catch (error) {
       console.error("Login error:", error);
-      showMessage(form, error.message || "Unable to sign in.");
+
+      let message = error.message || "Unable to sign in.";
+
+      if (/email not confirmed/i.test(message)) {
+        message = "Please verify your email before signing in. Check your inbox or resend the confirmation email.";
+      }
+
+      showMessage(form, message, "error");
       setLoading(form, false);
     }
   };
 
+  // RESEND VERIFICATION EMAIL
+  window.resendVerificationEmail = async function () {
+    const form = document.getElementById("loginForm");
+    if (!form) return;
+
+    const email = form.querySelector('[name="email"]')?.value.trim();
+
+    if (!email) {
+      showMessage(form, "Enter your email address first.");
+      return;
+    }
+
+    const button = document.getElementById("resendConfirmationBtn");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Sending...";
+    }
+
+    try {
+      const db = await getDatabase();
+
+      const { error } = await db.auth.resend({
+        type: "signup",
+        email,
+        options: {
+          emailRedirectTo: siteUrl("account/login.html")
+        }
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        form,
+        "Verification email requested. Check your inbox and spam folder.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Resend email error:", error);
+      showMessage(form, error.message || "Unable to resend email.");
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Resend Verification Email";
+      }
+    }
+  };
+
+  // LOGOUT
   window.logoutUser = async function () {
     try {
       const db = await getDatabase();
@@ -167,41 +235,54 @@
 
       if (error) throw error;
 
-      location.href = "/account/login.html";
+      location.assign(siteUrl("account/login.html"));
+
     } catch (error) {
       console.error("Logout error:", error);
       alert(error.message || "Unable to sign out.");
     }
   };
 
+  // CURRENT USER
   window.getCurrentUser = async function () {
     try {
       const db = await getDatabase();
       const { data, error } = await db.auth.getUser();
 
       if (error || !data.user) {
-        location.href = "/account/login.html";
+        location.assign(siteUrl("account/login.html"));
         return null;
       }
 
       return data.user;
+
     } catch (error) {
       console.error("Authentication check:", error);
-      location.href = "/account/login.html";
+      location.assign(siteUrl("account/login.html"));
       return null;
     }
   };
 
+  // INITIALIZE FORMS
   function initializeAuthForms() {
     const registerForm = document.getElementById("registerForm");
     const loginForm = document.getElementById("loginForm");
 
-    if (registerForm) {
+    if (registerForm && !registerForm.dataset.authBound) {
       registerForm.addEventListener("submit", window.registerCustomer);
+      registerForm.dataset.authBound = "true";
     }
 
-    if (loginForm) {
+    if (loginForm && !loginForm.dataset.authBound) {
       loginForm.addEventListener("submit", window.loginCustomer);
+      loginForm.dataset.authBound = "true";
+    }
+
+    const resendButton = document.getElementById("resendConfirmationBtn");
+
+    if (resendButton && !resendButton.dataset.authBound) {
+      resendButton.addEventListener("click", window.resendVerificationEmail);
+      resendButton.dataset.authBound = "true";
     }
   }
 
