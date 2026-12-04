@@ -1,102 +1,23 @@
 
-const db = window.jrMaxDB;
-
-async function registerCustomer(event) {
-  event.preventDefault();
-
-  const form = event.currentTarget;
-  const message = form.querySelector(".form-message");
-  const name = form.full_name.value.trim();
-  const email = form.email.value.trim();
-  const password = form.password.value;
-
-  message.textContent = "Creating your account...";
-  message.className = "form-message";
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: name },
-      emailRedirectTo: `${window.location.origin}/account/login.html`
-    }
-  });
-
-  if (error) {
-    message.textContent = error.message;
-    message.classList.add("error");
-    return;
-  }
-
-  message.textContent = data.session
-    ? "Account created successfully. You can now sign in."
-    : "Account created. Please verify your email before signing in.";
-
-  message.classList.add("success");
-  form.reset();
-}
-
-async function loginCustomer(event) {
-  event.preventDefault();
-
-  const form = event.currentTarget;
-  const message = form.querySelector(".form-message");
-
-  message.textContent = "Signing in...";
-  message.className = "form-message";
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: form.email.value.trim(),
-    password: form.password.value
-  });
-
-  if (error) {
-    message.textContent = error.message;
-    message.classList.add("error");
-    return;
-  }
-
-  window.location.href = "my-account.html";
-}
-
-async function logoutUser() {
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  window.location.href = "/account/login.html";
-}
-
-async function getCurrentUser() {
-  const { data: { user }, error } = await db.auth.getUser();
-
-  if (error || !user) {
-    window.location.href = "/account/login.html";
-    return null;
-  }
-
-  return user;
-}
 (() => {
+  "use strict";
+
   function getSafeNext(defaultPath) {
     const requested = new URLSearchParams(location.search).get("next");
 
     if (!requested) return defaultPath;
 
-    // Only allow relative paths on this website.
-    if (
-      requested.startsWith("/") ||
-      requested.startsWith("\\") ||
-      /^[a-z]+:/i.test(requested) ||
-      requested.startsWith("//")
-    ) {
+    try {
+      const destination = new URL(requested, location.href);
+
+      if (destination.origin !== location.origin) {
+        return defaultPath;
+      }
+
+      return destination.href;
+    } catch {
       return defaultPath;
     }
-
-    return requested;
   }
 
   function showMessage(form, message, type = "error") {
@@ -113,24 +34,43 @@ async function getCurrentUser() {
     output.className = `form-message ${type}`;
   }
 
-  function setLoading(form, loading, label) {
+  function setLoading(form, loading, label = "Submit") {
     const button = form.querySelector('[type="submit"]');
     if (!button) return;
 
     if (loading) {
-      button.dataset.originalText = button.textContent;
+      if (!button.dataset.originalText) {
+        button.dataset.originalText = button.textContent;
+      }
+
       button.disabled = true;
       button.textContent = label;
     } else {
       button.disabled = false;
-      button.textContent = button.dataset.originalText || "Submit";
+      button.textContent =
+        button.dataset.originalText || "Submit";
     }
+  }
+
+  async function getDatabase() {
+    if (window.jrMaxReady) {
+      return await window.jrMaxReady;
+    }
+
+    if (window.jrMaxDB) {
+      return window.jrMaxDB;
+    }
+
+    throw new Error(
+      "Supabase is not connected. Please check supabase-config.js."
+    );
   }
 
   window.registerCustomer = async function (event) {
     event.preventDefault();
 
     const form = event.currentTarget;
+
     const name = form.querySelector('[name="full_name"]')?.value.trim();
     const email = form.querySelector('[name="email"]')?.value.trim();
     const password = form.querySelector('[name="password"]')?.value;
@@ -148,13 +88,15 @@ async function getCurrentUser() {
     setLoading(form, true, "Creating account...");
 
     try {
-      const db = await window.jrMaxReady;
+      const db = await getDatabase();
 
       const { data, error } = await db.auth.signUp({
         email,
         password,
         options: {
-          data: { full_name: name }
+          data: { full_name: name },
+          emailRedirectTo:
+            `${location.origin}/account/login.html`
         }
       });
 
@@ -166,12 +108,12 @@ async function getCurrentUser() {
       } else {
         showMessage(
           form,
-          "Registration received. Check your email for the confirmation link.",
+          "Account created! Please check your email to verify your account.",
           "success"
         );
       }
     } catch (error) {
-      console.error(error);
+      console.error("Registration error:", error);
       showMessage(form, error.message || "Registration failed.");
     } finally {
       setLoading(form, false);
@@ -182,37 +124,75 @@ async function getCurrentUser() {
     event.preventDefault();
 
     const form = event.currentTarget;
+
     const email = form.querySelector('[name="email"]')?.value.trim();
     const password = form.querySelector('[name="password"]')?.value;
 
     if (!email || !password) {
-      showMessage(form, "Enter your email and password.");
+      showMessage(form, "Enter your email address and password.");
       return;
     }
 
     setLoading(form, true, "Signing in...");
 
     try {
-      const db = await window.jrMaxReady;
+      const db = await getDatabase();
 
-      const { error } = await db.auth.signInWithPassword({
+      const { data, error } = await db.auth.signInWithPassword({
         email,
         password
       });
 
       if (error) throw error;
 
-      showMessage(form, "Login successful.", "success");
+      if (!data.user) {
+        throw new Error("Login failed. Please try again.");
+      }
+
+      showMessage(form, "Login successful! Redirecting...", "success");
+
       location.href = getSafeNext("my-account.html");
+
     } catch (error) {
-      console.error(error);
-      showMessage(form, error.message || "Login failed.");
-    } finally {
+      console.error("Login error:", error);
+      showMessage(form, error.message || "Unable to sign in.");
       setLoading(form, false);
     }
   };
 
-  document.addEventListener("DOMContentLoaded", () => {
+  window.logoutUser = async function () {
+    try {
+      const db = await getDatabase();
+      const { error } = await db.auth.signOut();
+
+      if (error) throw error;
+
+      location.href = "/account/login.html";
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert(error.message || "Unable to sign out.");
+    }
+  };
+
+  window.getCurrentUser = async function () {
+    try {
+      const db = await getDatabase();
+      const { data, error } = await db.auth.getUser();
+
+      if (error || !data.user) {
+        location.href = "/account/login.html";
+        return null;
+      }
+
+      return data.user;
+    } catch (error) {
+      console.error("Authentication check:", error);
+      location.href = "/account/login.html";
+      return null;
+    }
+  };
+
+  function initializeAuthForms() {
     const registerForm = document.getElementById("registerForm");
     const loginForm = document.getElementById("loginForm");
 
@@ -223,22 +203,12 @@ async function getCurrentUser() {
     if (loginForm) {
       loginForm.addEventListener("submit", window.loginCustomer);
     }
-    const db = window.jrMaxDB;
+  }
 
-if (!db) {
-    throw new Error("Supabase client is not initialized.");
-}
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeAuthForms);
+  } else {
+    initializeAuthForms();
+  }
 
-const { data, error } = await db.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-        data: {
-            full_name: fullName
-        }
-    }
-});
-
-if (error) throw error;
-  });
 })();
