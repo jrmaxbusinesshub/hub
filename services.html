@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/main.js"></script>
+<title>Web Development & Creative Services | JR MAX Business Hub</title>
+<meta name="description" content="Get professional website development, business websites, graphic design and digital solutions from JR MAX Business Hub.">
+<meta name="keywords" content="website development India, business website design, portfolio website, graphic design services">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://jrmaxbusinesshub.github.io/services.html">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <img src="assets/images/jr%20max.png" alt="JR MAX logo">
+      <span>JR MAX<small>BUSINESS HUB</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a class="active" href="services.html">Services</a>
+      <a href="ai-tools.html">AI Studio</a>
+      <a href="graphics.html">Graphics</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-outline" href="account/login.html">Sign in</a>
+      <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Our services</span>
+    <h1 class="section-heading">Let's build something <span class="gradient-text">remarkable.</span></h1>
+    <p class="muted">Digital solutions designed to help your business and ideas grow.</p>
+
+    <div class="grid" style="margin-top:35px">
+      <article class="card reveal">
+        <div class="card-icon">⌘</div>
+        <h3>Business Websites</h3>
+        <p>Professional websites for businesses, shops and service providers.</p>
+        <h3 class="gradient-text" style="margin-top:20px">Starting at ₹999</h3>
+      </article>
+      <article class="card reveal">
+        <div class="card-icon">▣</div>
+        <h3>Portfolio Websites</h3>
+        <p>Showcase your skills, work, achievements and personal brand online.</p>
+        <h3 class="gradient-text" style="margin-top:20px">Starting at ₹999</h3>
+      </article>
+      <article class="card reveal">
+        <div class="card-icon">🎨</div>
+        <h3>Graphic Design</h3>
+        <p>Creative posters, thumbnails, logos and social media designs.</p>
+        <h3 class="gradient-text" style="margin-top:20px">Custom pricing</h3>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:#111020">
+  <div class="container">
+    <div class="form-card" style="margin:0 auto;width:min(700px,100%)">
+      <span class="eyebrow">Start your project</span>
+      <h2>Request a <span class="gradient-text">project quote.</span></h2>
+      <p>Tell us what you want to create. Our team can review your enquiry.</p>
+
+      <form id="serviceForm">
+        <div class="form-group">
+          <label for="customerName">Your name</label>
+          <input class="form-control" id="customerName" maxlength="100" required>
+        </div>
+        <div class="form-group">
+          <label for="customerEmail">Email</label>
+          <input class="form-control" id="customerEmail" type="email" required>
+        </div>
+        <div class="form-group">
+          <label for="customerPhone">Phone</label>
+          <input class="form-control" id="customerPhone" type="tel" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label for="serviceType">Service required</label>
+          <select class="form-control" id="serviceType" required>
+            <option value="">Choose a service</option>
+            <option>Business Website</option>
+            <option>Portfolio Website</option>
+            <option>E-commerce Website</option>
+            <option>Graphic Design</option>
+            <option>Logo Design</option>
+            <option>Other Digital Service</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="budget">Estimated budget (₹)</label>
+          <input class="form-control" id="budget" type="number" min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label for="description">Describe your project</label>
+          <textarea class="form-control" id="description" rows="5" maxlength="3000" required></textarea>
+        </div>
+        <button class="btn btn-primary full-width" type="submit" id="serviceSubmit">Submit project enquiry →</button>
+        <p class="form-message" id="serviceMessage" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-bottom">
+    © <span data-year></span> JR MAX Business Hub.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+const serviceDB = window.jrMaxDB;
+
+document.getElementById("serviceForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const message = document.getElementById("serviceMessage");
+  const button = document.getElementById("serviceSubmit");
+
+  message.className = "form-message";
+  message.textContent = "Submitting your enquiry...";
+  button.disabled = true;
+
+  const { data: { user }, error: authError } = await serviceDB.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = "Please sign in before submitting an enquiry.";
+    message.classList.add("error");
+    button.disabled = false;
+    setTimeout(() => window.location.href = "account/login.html", 1200);
+    return;
+  }
+
+  const payload = {
+    user_id: user.id,
+    customer_name: document.getElementById("customerName").value.trim(),
+    email: document.getElementById("customerEmail").value.trim(),
+    phone: document.getElementById("customerPhone").value.trim(),
+    service_type: document.getElementById("serviceType").value,
+    budget: document.getElementById("budget").value
+      ? Number(document.getElementById("budget").value)
+      : null,
+    description: document.getElementById("description").value.trim()
+  };
+
+  const { error } = await serviceDB
+    .from("service_requests")
+    .insert(payload);
+
+  if (error) {
+    message.textContent = error.message;
+    message.classList.add("error");
+    button.disabled = false;
+    return;
+  }
+
+  message.textContent = "Your project enquiry has been submitted successfully!";
+  message.classList.add("success");
+  form.reset();
+  button.disabled = false;
+});
+</script>
+</body>
+</html>

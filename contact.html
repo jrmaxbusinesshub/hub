@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/main.js"></script>
+  <title>Contact Us | JR MAX Business Hub</title>
+  <meta name="description" content="Contact JR MAX Business Hub for website development, graphic design and digital services.">
+  <link rel="canonical" href="https://jrmaxbusinesshub.github.io/contact.html">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero inner-hero">
+      <span class="eyebrow">LET'S CONNECT</span>
+      <h1>Let's build something <span class="gradient-text">great.</span></h1>
+      <p class="muted">Tell us what you have in mind. We'll use your request to understand the project.</p>
+    </section>
+
+    <section class="section contact-layout">
+      <div class="card">
+        <span class="eyebrow">CONTACT INFORMATION</span>
+        <h2>Start a conversation</h2>
+        <p class="muted">Have a question about our services, products or platform? Send us a message using the form.</p>
+        <div class="contact-detail">
+          <span>🌐</span>
+          <div><strong>Website</strong><p class="muted">jrmaxbusinesshub.github.io</p></div>
+        </div>
+        <div class="contact-detail">
+          <span>⚡</span>
+          <div><strong>Our focus</strong><p class="muted">Digital products, creative services and technology.</p></div>
+        </div>
+      </div>
+
+      <form class="card contact-form" id="contactForm">
+        <h2>Send an enquiry</h2>
+
+        <label class="form-group">
+          <span>Your name</span>
+          <input class="form-control" id="contactName" required maxlength="100" placeholder="Enter your name">
+        </label>
+
+        <label class="form-group">
+          <span>Email address</span>
+          <input class="form-control" id="contactEmail" type="email" required maxlength="254" placeholder="you@example.com">
+        </label>
+
+        <label class="form-group">
+          <span>Phone number</span>
+          <input class="form-control" id="contactPhone" maxlength="20" placeholder="Optional">
+        </label>
+
+        <label class="form-group">
+          <span>Enquiry type</span>
+          <select class="form-control" id="contactType" required>
+            <option value="">Choose a subject</option>
+            <option>Website Development</option>
+            <option>Graphic Design</option>
+            <option>Digital Products</option>
+            <option>AI Tools</option>
+            <option>Membership</option>
+            <option>General Enquiry</option>
+          </select>
+        </label>
+
+        <label class="form-group">
+          <span>Your message</span>
+          <textarea class="form-control" id="contactMessage" rows="5" required maxlength="3000" placeholder="Describe what you need..."></textarea>
+        </label>
+
+        <button class="btn btn-primary full-width" type="submit" id="contactSubmit">Submit Enquiry</button>
+        <p id="contactStatus" class="form-message" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const requestedService = params.get("service");
+    const requestedSubject = params.get("subject");
+
+    if (requestedService) {
+      const select = document.getElementById("contactType");
+      const option = [...select.options].find(o =>
+        o.text.toLowerCase().includes(requestedService.toLowerCase())
+      );
+      if (option) select.value = option.value;
+    }
+
+    if (requestedSubject) {
+      document.getElementById("contactMessage").value =
+        "I would like to know more about: " + requestedSubject;
+    }
+
+    document.getElementById("contactForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = document.getElementById("contactSubmit");
+      const status = document.getElementById("contactStatus");
+      button.disabled = true;
+      button.textContent = "Submitting...";
+      status.textContent = "";
+
+      try {
+        if (!window.jrMaxDB) throw new Error("The database connection is not configured.");
+
+        const { data: authData } = await window.jrMaxDB.auth.getUser();
+        const user = authData?.user;
+
+        if (!user) {
+          sessionStorage.setItem("jrmax_contact_draft", JSON.stringify({
+            customer_name: document.getElementById("contactName").value.trim(),
+            email: document.getElementById("contactEmail").value.trim(),
+            phone: document.getElementById("contactPhone").value.trim(),
+            service_type: document.getElementById("contactType").value,
+            description: document.getElementById("contactMessage").value.trim()
+          }));
+          location.href = "account/login.html?next=../contact.html";
+          return;
+        }
+
+        const payload = {
+          user_id: user.id,
+          customer_name: document.getElementById("contactName").value.trim(),
+          email: document.getElementById("contactEmail").value.trim(),
+          phone: document.getElementById("contactPhone").value.trim(),
+          service_type: document.getElementById("contactType").value,
+          description: document.getElementById("contactMessage").value.trim()
+        };
+
+        const { error } = await window.jrMaxDB
+          .from("service_requests")
+          .insert(payload);
+
+        if (error) throw error;
+
+        status.textContent = "Your enquiry has been submitted successfully.";
+        status.className = "form-message success";
+        document.getElementById("contactForm").reset();
+      } catch (error) {
+        console.error(error);
+        status.textContent = error.message || "Unable to submit your enquiry.";
+        status.className = "form-message error";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit Enquiry";
+      }
+    });
+  </script>
+</body>
+</html>
