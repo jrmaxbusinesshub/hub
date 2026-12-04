@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/auth.js"></script>
+  <title>Create Account | JR MAX Business Hub</title>
+  <meta name="description" content="Create your JR MAX Business Hub account to explore digital products, services and learning resources.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="../index.html">
+        <img src="../assets/images/jr%20max.png" alt="JR MAX logo">
+        <span>JR MAX<small>BUSINESS HUB</small></span>
+      </a>
+      <a class="btn btn-outline" href="login.html">Sign in</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <form class="form-card" id="registerForm">
+      <span class="eyebrow">Join our community</span>
+      <h1>Create account</h1>
+      <p>Start exploring the JR MAX digital ecosystem.</p>
+
+      <div class="form-group">
+        <label for="full_name">Full name</label>
+        <input class="form-control" id="full_name" name="full_name" required maxlength="100" autocomplete="name" placeholder="Your name">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input class="form-control" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+      </div>
+
+      <button class="btn btn-primary full-width" type="submit">Create my account ↗</button>
+      <p class="form-message" role="status" aria-live="polite"></p>
+
+      <p style="margin:20px 0 0;text-align:center">
+        Already registered? <a class="gradient-text" href="login.html">Sign in</a>
+      </p>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", registerCustomer);
+  </script>
+</body>
+</html>

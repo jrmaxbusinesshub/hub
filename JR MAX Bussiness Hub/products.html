@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/main.js"></script>
+<title>Digital Marketplace | JR MAX Business Hub</title>
+<meta name="description" content="Explore digital templates, source code, presentations and downloadable resources at JR MAX Business Hub.">
+<meta name="keywords" content="digital products, HTML templates, source code, PPT downloads, digital marketplace India">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://jrmaxbusinesshub.github.io/products.html">
+<meta property="og:title" content="Digital Marketplace | JR MAX Business Hub">
+<meta property="og:description" content="Discover digital products and resources.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <img src="assets/images/jr%20max.png" alt="JR MAX logo">
+      <span>JR MAX<small>BUSINESS HUB</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a class="active" href="products.html">Products</a>
+      <a href="services.html">Services</a>
+      <a href="ai-tools.html">AI Studio</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-outline" href="account/login.html">Sign in</a>
+      <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Digital Marketplace</span>
+    <h1 class="section-heading">Discover your next <span class="gradient-text">digital resource.</span></h1>
+    <p class="muted">Explore useful digital products, templates and creative resources.</p>
+
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:30px">
+      <input id="productSearch" class="form-control" type="search" placeholder="Search products..." aria-label="Search products">
+      <select id="categoryFilter" class="form-control" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+
+    <p class="muted" id="productStatus" role="status" style="margin-top:20px">Loading marketplace...</p>
+    <div class="grid" id="productGrid" style="margin-top:25px"></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-bottom">
+    © <span data-year></span> JR MAX Business Hub. All rights reserved.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/products.js"></script>
+</body>
+</html>
