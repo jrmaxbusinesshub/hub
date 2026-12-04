@@ -223,5 +223,22 @@ async function getCurrentUser() {
     if (loginForm) {
       loginForm.addEventListener("submit", window.loginCustomer);
     }
+    const db = window.jrMaxDB;
+
+if (!db) {
+    throw new Error("Supabase client is not initialized.");
+}
+
+const { data, error } = await db.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+        data: {
+            full_name: fullName
+        }
+    }
+});
+
+if (error) throw error;
   });
 })();
